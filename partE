@@ -1,0 +1,42 @@
+module DF4BitAddSub(
+    input  [3:0] A, B,
+    input        Select,       // 0 = add, 1 = subtract
+    output [3:0] Sum,
+    output       Overflow
+);
+
+wire [3:0] B_Mux;    // B after mux
+assign B_Mux = Select ? ~B : B;  // If Select is 1, use NOT B; else use B
+
+wire [4:0] Carry;    // Extra bit for carry-out
+assign Carry[0] = Select;
+
+// Sum and carries for each bit
+assign Sum[0] = A[0] ^ B_Mux[0] ^ Carry[0];
+
+assign Carry[1] = (A[0] & B_Mux[0]) |
+                  (A[0] & Carry[0]) |
+                  (B_Mux[0] & Carry[0]);
+
+assign Sum[1] = A[1] ^ B_Mux[1] ^ Carry[1];
+
+assign Carry[2] = (A[1] & B_Mux[1]) |
+                  (A[1] & Carry[1]) |
+                  (B_Mux[1] & Carry[1]);
+
+assign Sum[2] = A[2] ^ B_Mux[2] ^ Carry[2];
+
+assign Carry[3] = (A[2] & B_Mux[2]) |
+                  (A[2] & Carry[2]) |
+                  (B_Mux[2] & Carry[2]);
+
+assign Sum[3] = A[3] ^ B_Mux[3] ^ Carry[3];
+
+assign Carry[4] = (A[3] & B_Mux[3]) |
+                  (A[3] & Carry[3]) |
+                  (B_Mux[3] & Carry[3]);
+
+// Overflow detection
+assign Overflow = Carry[3] ^ Carry[4];
+
+endmodule
